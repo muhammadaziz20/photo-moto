@@ -1,0 +1,81 @@
+name: Update manifest.json
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "photos/**"
+      - "!.github/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-manifest:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Generate manifest.json
+        shell: bash
+        run: |
+          node -e '
+            const fs = require("fs");
+            const path = require("path");
+            const { execSync } = require("child_process");
+
+            const dir = "photos";
+            const exts = /\.(jpe?g|png|webp|gif|avif)$/i;
+            let prev = [];
+            try { prev = JSON.parse(fs.readFileSync("manifest.json", "utf8")); } catch {}
+            const prevMap = new Map(prev.map(x => [x.file, x]));
+
+            const files = fs.existsSync(dir)
+              ? fs.readdirSync(dir).filter(f => exts.test(f)).sort()
+              : [];
+
+            const manifest = files.map((name, idx) => {
+              const file = path.posix.join(dir, name);
+              const full = path.join(dir, name);
+              const stat = fs.statSync(full);
+              const old = prevMap.get(file);
+
+              let createdAt = old?.createdAt;
+              if (!createdAt) {
+                try {
+                  const iso = execSync(`git log -1 --format=%cI -- "${file}"`, { encoding: "utf8" }).trim();
+                  createdAt = iso || stat.mtime.toISOString();
+                } catch {
+                  createdAt = stat.mtime.toISOString();
+                }
+              }
+
+              return {
+                id: old?.id || `${idx + 1}-${Buffer.from(file).toString("base64").slice(0, 8)}`,
+                title: old?.title || name.replace(/\.[^.]+$/, ""),
+                album: old?.album || "Umumiy",
+                file,
+                createdAt,
+                sizeKb: Math.max(1, Math.round(stat.size / 1024))
+              };
+            });
+
+            fs.writeFileSync("manifest.json", JSON.stringify(manifest, null, 2) + "\n");
+          '
+
+      - name: Commit and push if changed
+        shell: bash
+        run: |
+          if git diff --quiet manifest.json; then
+            echo "manifest.json unchanged"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add manifest.json
+          git commit -m "chore: sync manifest.json [skip ci]"
+          git push
