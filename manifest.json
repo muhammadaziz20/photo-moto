@@ -1,0 +1,26 @@
+[
+  {
+    "id": "1-cGhvdG9z",
+    "title": "1798561613925_2",
+    "album": "Umumiy",
+    "file": "photos/1798561613925_2.jpg",
+    "createdAt": "2026-12-29T21:27:00+05:00",
+    "sizeKb": 198
+  },
+  {
+    "id": "2-cGhvdG9z",
+    "title": "1798561625932_3",
+    "album": "Umumiy",
+    "file": "photos/1798561625932_3.jpg",
+    "createdAt": "2026-12-29T21:27:09+05:00",
+    "sizeKb": 238
+  },
+  {
+    "id": "3-cGhvdG9z",
+    "title": "1798561631118_4",
+    "album": "Umumiy",
+    "file": "photos/1798561631118_4.jpg",
+    "createdAt": "2026-12-29T21:27:15+05:00",
+    "sizeKb": 254
+  }
+]
