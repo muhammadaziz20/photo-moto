@@ -2,610 +2,638 @@
 <html lang="uz">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Elesien 3D Galereya</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Photo Moto — 3D Liquid Glass Gallery</title>
   <style>
     :root {
-      --bg: #070a12;
-      --bg-2: #0e1526;
-      --surface: rgba(18, 26, 46, 0.82);
-      --border: rgba(148, 163, 184, 0.22);
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-dark: #0369a1;
-      --danger: #fb7185;
-      --danger-dark: #9f1239;
-      --ok: #34d399;
-      --ok-dark: #065f46;
-      --warn: #fbbf24;
-      --warn-dark: #92400e;
+      --bg-1: #eef4ff;
+      --bg-2: #f8e8ff;
+      --bg-3: #e3f9f6;
+      --glass: rgba(255, 255, 255, 0.56);
+      --glass-strong: rgba(255, 255, 255, 0.72);
+      --border: rgba(255, 255, 255, 0.78);
+      --text: #101828;
+      --muted: #475467;
+      --accent: #4f46e5;
+      --accent-2: #06b6d4;
+      --accent-3: #ec4899;
+      --shadow-3d: 0 14px 28px rgba(79, 70, 229, 0.16), 0 4px 10px rgba(15, 23, 42, 0.08), inset 0 1px 1px rgba(255, 255, 255, 0.9);
+      --cols-mobile: 4;
     }
 
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
-    body {
+    html, body {
       margin: 0;
-      min-height: 100vh;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      padding: 0;
+      min-height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
       color: var(--text);
       background:
-        radial-gradient(900px 500px at 15% -10%, rgba(56, 189, 248, 0.18), transparent 60%),
-        radial-gradient(700px 450px at 85% 0%, rgba(129, 140, 248, 0.16), transparent 55%),
-        linear-gradient(180deg, var(--bg-2), var(--bg));
+        radial-gradient(circle at 12% 18%, rgba(6, 182, 212, 0.35), transparent 42%),
+        radial-gradient(circle at 88% 12%, rgba(236, 72, 153, 0.28), transparent 38%),
+        radial-gradient(circle at 50% 90%, rgba(79, 70, 229, 0.28), transparent 46%),
+        linear-gradient(135deg, var(--bg-1), var(--bg-2), var(--bg-3));
+      background-attachment: fixed;
+      overflow-x: hidden;
     }
 
-    .btn-3d {
-      appearance: none;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      border-radius: 14px;
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(42px);
+      opacity: 0.55;
+      pointer-events: none;
+      z-index: 0;
+      will-change: transform;
+      animation: float 14s ease-in-out infinite alternate;
+    }
+    .orb.a { width: 280px; height: 280px; top: -60px; left: -60px; background: linear-gradient(135deg, #38bdf8, #818cf8); }
+    .orb.b { width: 320px; height: 320px; bottom: -80px; right: -80px; background: linear-gradient(135deg, #f472b6, #fb923c); animation-delay: -5s; }
+    .orb.c { width: 220px; height: 220px; top: 45%; left: 60%; background: linear-gradient(135deg, #34d399, #22d3ee); animation-delay: -9s; }
+
+    @keyframes float {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(28px, -22px, 0) scale(1.08); }
+    }
+
+    .liquid-glass {
+      background: var(--glass);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-3d);
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 16px 12px 96px;
+    }
+
+    .lock-wrap {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(238, 244, 255, 0.55);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+    }
+    .lock-card {
+      width: 100%;
+      max-width: 380px;
+      padding: 32px 26px;
+      border-radius: 30px;
+      text-align: center;
+      transition: transform 0.35s ease;
+    }
+    .lock-badge {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 16px;
+      border-radius: 22px;
+      display: grid;
+      place-items: center;
+      font-size: 30px;
+      color: #fff;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      box-shadow: 0 14px 28px rgba(79, 70, 229, 0.35), inset 0 2px 4px rgba(255,255,255,0.65);
+    }
+    .lock-card h1 { margin: 0 0 6px; font-size: 24px; letter-spacing: -0.02em; }
+    .lock-card p { margin: 0 0 20px; color: var(--muted); font-size: 14px; }
+
+    input[type="password"], input[type="text"], select {
+      width: 100%;
+      padding: 13px 15px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.72);
+      color: var(--text);
+      font-size: 15px;
+      outline: none;
+      box-shadow: inset 0 2px 6px rgba(15, 23, 42, 0.08);
+      transition: box-shadow 0.2s, border-color 0.2s;
+    }
+    input:focus { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.16); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      border-radius: 16px;
       padding: 11px 16px;
       font-size: 14px;
-      font-weight: 700;
-      color: #06101c;
-      background: linear-gradient(180deg, #7dd3fc, var(--accent));
-      box-shadow:
-        0 5px 0 var(--accent-dark),
-        0 12px 24px rgba(2, 132, 199, 0.35),
-        inset 0 1px 0 rgba(255, 255, 255, 0.55);
+      font-weight: 600;
       cursor: pointer;
-      transform: translateY(0);
-      transition: transform 0.09s ease, box-shadow 0.09s ease, filter 0.15s ease;
+      color: #fff;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      box-shadow: 0 10px 22px rgba(79, 70, 229, 0.3), inset 0 1px 1px rgba(255,255,255,0.65);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+      will-change: transform;
     }
-    .btn-3d:hover { filter: brightness(1.06); }
-    .btn-3d:active {
-      transform: translateY(4px);
-      box-shadow: 0 1px 0 var(--accent-dark), 0 4px 10px rgba(2, 132, 199, 0.25);
-    }
-    .btn-3d.ghost {
+    .btn:active { transform: translateY(2px) scale(0.98); box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25); }
+    .btn.secondary {
       color: var(--text);
-      background: linear-gradient(180deg, #273553, #172136);
-      box-shadow: 0 5px 0 #090e1a, 0 10px 20px rgba(0, 0, 0, 0.4);
+      background: var(--glass-strong);
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08), inset 0 1px 1px rgba(255,255,255,0.9);
     }
-    .btn-3d.ghost:active { transform: translateY(4px); box-shadow: 0 1px 0 #090e1a; }
-    .btn-3d.danger {
-      color: #fff1f2;
-      background: linear-gradient(180deg, #fda4af, var(--danger));
-      box-shadow: 0 5px 0 var(--danger-dark), 0 10px 20px rgba(225, 29, 72, 0.28);
-    }
-    .btn-3d.danger:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--danger-dark); }
-    .btn-3d.ok {
-      color: #031b14;
-      background: linear-gradient(180deg, #6ee7b7, var(--ok));
-      box-shadow: 0 5px 0 var(--ok-dark), 0 10px 20px rgba(16, 185, 129, 0.25);
-    }
-    .btn-3d.ok:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--ok-dark); }
-    .btn-3d.warn {
-      color: #1f1300;
-      background: linear-gradient(180deg, #fde68a, var(--warn));
-      box-shadow: 0 5px 0 var(--warn-dark), 0 10px 20px rgba(245, 158, 11, 0.25);
-    }
-    .btn-3d.warn:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--warn-dark); }
-
-    input, select {
-      width: 100%;
-      padding: 12px 14px;
-      border-radius: 13px;
-      border: 1px solid var(--border);
-      background: rgba(5, 9, 18, 0.8);
-      color: var(--text);
-      font-size: 14px;
-      outline: none;
-      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.55);
-    }
-    input:focus, select:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2), inset 0 2px 6px rgba(0, 0, 0, 0.55);
+    .btn.pink {
+      background: linear-gradient(135deg, #ec4899, #f97316);
+      box-shadow: 0 10px 22px rgba(236, 72, 153, 0.3), inset 0 1px 1px rgba(255,255,255,0.6);
     }
 
-    .gate { min-height: 100vh; display: grid; place-items: center; padding: 20px; }
-    .card-glass {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      backdrop-filter: blur(18px);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
-    }
-    .login-box { width: 100%; max-width: 390px; padding: 28px; }
-    .stack { display: grid; gap: 12px; }
-
-    .app { display: none; max-width: 1240px; margin: 0 auto; padding: 24px 18px 56px; }
     .topbar {
-      padding: 18px 20px;
-      margin-bottom: 18px;
+      position: sticky;
+      top: 10px;
+      z-index: 20;
       display: flex;
       flex-wrap: wrap;
-      gap: 14px;
       align-items: center;
       justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 24px;
+      margin-bottom: 14px;
     }
-    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-    .controls select { width: auto; min-width: 175px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 40px; height: 40px; border-radius: 14px;
+      display: grid; place-items: center; font-size: 20px; color: #fff;
+      background: linear-gradient(135deg, var(--accent), var(--accent-3));
+      box-shadow: 0 8px 18px rgba(79, 70, 229, 0.3), inset 0 1px 2px rgba(255,255,255,0.7);
+    }
+    .brand h2 { margin: 0; font-size: 18px; letter-spacing: -0.02em; }
+    .brand span { display: block; font-size: 11px; color: var(--muted); }
+    .actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
-    .drawer { display: none; padding: 20px; margin-bottom: 18px; }
-    .drawer.open { display: block; }
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 12px;
-      margin-top: 12px;
+    .grid-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 20px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .grid-label { font-size: 13px; font-weight: 600; color: var(--text); }
+    .grid-pills { display: flex; align-items: center; gap: 6px; }
+    .pill {
+      min-width: 36px;
+      height: 32px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.85);
+      background: rgba(255,255,255,0.55);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(15,23,42,0.06), inset 0 1px 1px rgba(255,255,255,0.9);
+      transition: all 0.18s ease;
+    }
+    .pill.active {
+      color: #fff;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      box-shadow: 0 6px 14px rgba(79,70,229,0.32);
+      transform: translateY(-1px);
     }
 
-    .grid {
+    .gallery {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
-      gap: 16px;
+      grid-template-columns: repeat(var(--cols-mobile), minmax(0, 1fr));
+      gap: 6px;
+      perspective: 1000px;
     }
-    .photo-card {
+    @media (min-width: 768px) {
+      .gallery {
+        grid-template-columns: repeat(var(--cols-mobile), minmax(0, 1fr));
+        gap: 14px;
+      }
+    }
+
+    .tile {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      border-radius: 14px;
       overflow: hidden;
-      border-radius: 18px;
-      background: rgba(15, 23, 42, 0.85);
-      border: 1px solid var(--border);
-      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.38);
+      cursor: pointer;
+      background: rgba(255,255,255,0.65);
+      border: 1px solid rgba(255,255,255,0.82);
+      box-shadow: 0 10px 20px -10px rgba(15,23,42,0.22), inset 0 1px 1px rgba(255,255,255,0.9);
+      transform: translateZ(0);
+      transition: transform 0.25s cubic-bezier(.22,1,.36,1), box-shadow 0.25s ease;
+      will-change: transform;
     }
-    .photo-card img {
+    @media (min-width: 768px) {
+      .tile { border-radius: 20px; }
+      .tile:hover {
+        transform: translateY(-6px) rotateX(4deg) rotateY(-3deg) scale(1.02);
+        box-shadow: 0 22px 34px -12px rgba(79,70,229,0.28), 0 8px 14px rgba(15,23,42,0.12);
+      }
+    }
+    .tile:active { transform: scale(0.95); }
+    .tile img {
       width: 100%;
-      height: 215px;
+      height: 100%;
       object-fit: cover;
       display: block;
-      background: #0b1120;
-      cursor: pointer;
+      transition: transform 0.35s ease;
     }
-    .photo-meta { padding: 12px 14px; }
-    .photo-meta strong { display: block; font-size: 15px; margin-bottom: 4px; }
-    .photo-meta span { display: block; font-size: 12px; color: var(--muted); }
+    .tile::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(145deg, rgba(255,255,255,0.32) 0%, transparent 45%, rgba(0,0,0,0.06) 100%);
+      pointer-events: none;
+    }
 
-    .msg { font-size: 13px; margin-top: 10px; min-height: 18px; white-space: pre-line; }
-    .msg.err { color: var(--danger); }
-    .msg.ok { color: var(--ok); }
-    .footer-actions { display: flex; justify-content: center; gap: 12px; margin-top: 28px; }
+    .status {
+      margin: 10px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+      text-align: center;
+    }
+    .status.err { color: #e11d48; font-weight: 600; }
+    .status.ok { color: #059669; font-weight: 600; }
 
     .modal {
-      position: fixed; inset: 0; display: none; place-items: center; padding: 20px;
-      background: rgba(2, 6, 23, 0.88); backdrop-filter: blur(10px); z-index: 50;
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(15, 23, 42, 0.36);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
     }
-    .modal.open { display: grid; }
-    .modal-inner { max-width: 920px; width: 100%; text-align: center; }
-    .modal-inner img { max-width: 100%; max-height: 76vh; border-radius: 16px; border: 1px solid var(--border); }
+    .modal.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      padding: 22px;
+      border-radius: 26px;
+    }
+    .modal-card h3 { margin: 0 0 14px; font-size: 18px; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+    .row { display: flex; gap: 8px; }
+
+    .lightbox-box {
+      position: relative;
+      max-width: 94vw;
+      max-height: 88vh;
+      padding: 10px;
+      border-radius: 26px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .lightbox-box img {
+      max-width: 88vw;
+      max-height: 74vh;
+      border-radius: 18px;
+      object-fit: contain;
+      box-shadow: 0 20px 44px rgba(15, 23, 42, 0.28);
+    }
+    .lightbox-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
-  <!-- Kirish oynasi -->
-  <section id="gate" class="gate">
-    <form id="loginForm" class="card-glass login-box">
-      <h2 style="margin:0 0 6px">Shaxsiy Galereya</h2>
-      <p style="margin:0 0 18px;color:var(--muted);font-size:13px">Kirish kodi: <code>admin123</code></p>
-      <div class="stack">
-        <input id="loginPass" type="password" placeholder="Parolni kiriting" required autocomplete="current-password" />
-        <button class="btn-3d" type="submit">Kirish</button>
+  <div class="orb a"></div>
+  <div class="orb b"></div>
+  <div class="orb c"></div>
+
+  <div id="lockScreen" class="lock-wrap">
+    <div class="lock-card liquid-glass">
+      <div class="lock-badge">📸</div>
+      <h1>Photo Moto</h1>
+      <p>Shaxsiy 3D Liquid Glass galereya</p>
+      <div class="field">
+        <input id="pwdInput" type="password" placeholder="Parolni kiriting" autocomplete="current-password" />
       </div>
-      <div id="loginMsg" class="msg err"></div>
-    </form>
-  </section>
+      <button id="unlockBtn" class="btn" type="button" style="width:100%;">Kirish</button>
+      <div id="lockMsg" class="status err"></div>
+    </div>
+  </div>
 
-  <!-- Asosiy ilova -->
-  <main id="app" class="app">
-    <header class="card-glass topbar">
-      <div>
-        <h1 style="margin:0;font-size:21px">Galereya</h1>
-        <small id="stats" style="color:var(--muted)"></small>
+  <div id="app" class="app hidden">
+    <header class="topbar liquid-glass">
+      <div class="brand">
+        <div class="brand-icon">✨</div>
+        <div>
+          <h2>Photo Moto</h2>
+          <span id="photoCount">Yuklanmoqda...</span>
+        </div>
       </div>
-
-      <div class="controls">
-        <select id="albumFilter">
-          <option value="ALL">Barcha albomlar</option>
-        </select>
-
-        <select id="sortSelect">
-          <option value="date_desc">Sana: Yangi → Eski</option>
-          <option value="date_asc">Sana: Eski → Yangi</option>
-          <option value="name_asc">Nom: A → Z</option>
-          <option value="name_desc">Nom: Z → A</option>
-          <option value="size_desc">Hajm: Katta → Kichik</option>
-          <option value="size_asc">Hajm: Kichik → Katta</option>
-          <option value="album_asc">Albom: A → Z</option>
-        </select>
-
-        <button id="toggleUploadBtn" class="btn-3d ok" type="button">+ Rasm yuklash</button>
-        <button id="toggleGhBtn" class="btn-3d warn" type="button">GitHub Token</button>
-        <button id="togglePassBtn" class="btn-3d ghost" type="button">Parol</button>
-        <button id="lockBtn" class="btn-3d danger" type="button">Qulflash</button>
+      <div class="actions">
+        <button id="openUploadBtn" class="btn pink" type="button">＋ Yuklash</button>
+        <button id="openTokenBtn" class="btn secondary" type="button">⚙️ Token</button>
+        <button id="refreshBtn" class="btn secondary" type="button">↻</button>
       </div>
     </header>
 
-    <!-- Rasm yuklash paneli -->
-    <section id="uploadPanel" class="card-glass drawer">
-      <strong>GitHub repoga rasm yuklash</strong>
-      <div class="form-grid">
-        <input id="fileInput" type="file" accept="image/*" multiple />
-        <input id="albumInput" type="text" placeholder="Albom nomi (masalan: Shaxsiy)" value="Umumiy" />
-        <button id="uploadBtn" class="btn-3d ok" type="button">Yuklashni boshlash</button>
+    <section class="grid-bar liquid-glass">
+      <div class="grid-label">Qatordagi rasmlar soni</div>
+      <div class="grid-pills" id="gridPills">
+        <button class="pill" type="button" data-cols="3">3</button>
+        <button class="pill" type="button" data-cols="4">4</button>
+        <button class="pill" type="button" data-cols="5">5</button>
+        <button class="pill" type="button" data-cols="6">6</button>
       </div>
-      <div id="uploadMsg" class="msg"></div>
     </section>
 
-    <!-- GitHub sozlamalari -->
-    <section id="ghPanel" class="card-glass drawer">
-      <strong>GitHub Repo & Token sozlamalari</strong>
-      <div class="form-grid">
-        <input id="ghOwner" type="text" placeholder="Username / Owner (masalan: muhammadaziz20)" />
-        <input id="ghRepo" type="text" placeholder="Repo nomi (masalan: my-gallery)" />
-        <input id="ghBranch" type="text" placeholder="Branch (masalan: main)" value="main" />
-        <input id="ghToken" type="password" placeholder="GitHub PAT (Contents: Read & Write)" />
-      </div>
-      <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap">
-        <button id="saveGhBtn" class="btn-3d" type="button">Sozlamani saqlash</button>
-        <button id="clearGhBtn" class="btn-3d ghost" type="button">Tokenni o‘chirish</button>
-      </div>
-      <div id="ghMsg" class="msg"></div>
-    </section>
+    <main id="gallery" class="gallery"></main>
+    <div id="globalStatus" class="status"></div>
+  </div>
 
-    <!-- Parolni almashtirish -->
-    <section id="passPanel" class="card-glass drawer">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-        <strong>Parolni yangilash</strong>
-        <button id="resetPassBtn" class="btn-3d ghost" type="button">Standartga qaytar (admin123)</button>
+  <div id="tokenModal" class="modal">
+    <div class="modal-card liquid-glass">
+      <h3>GitHub Token Sozlamalari</h3>
+      <div class="field">
+        <label>Owner</label>
+        <input id="ghOwner" type="text" value="muhammadaziz20" />
       </div>
-      <form id="passForm" class="form-grid">
-        <input id="oldPass" type="password" placeholder="Joriy parol" required />
-        <input id="newPass" type="password" placeholder="Yangi parol (kamida 4 belgi)" required minlength="4" />
-        <input id="confirmPass" type="password" placeholder="Yangi parolni tasdiqlang" required minlength="4" />
-        <button class="btn-3d ok" type="submit">Saqlash</button>
-      </form>
-      <div id="passMsg" class="msg"></div>
-    </section>
-
-    <section id="grid" class="grid"></section>
-    <div class="footer-actions">
-      <button id="loadMoreBtn" class="btn-3d" type="button">Yana yuklash</button>
+      <div class="field">
+        <label>Repo</label>
+        <input id="ghRepo" type="text" value="photo-moto" />
+      </div>
+      <div class="field">
+        <label>Branch</label>
+        <input id="ghBranch" type="text" value="main" />
+      </div>
+      <div class="field">
+        <label>Fine-grained PAT</label>
+        <input id="ghToken" type="password" placeholder="github_pat_..." />
+      </div>
+      <div class="row">
+        <button id="saveTokenBtn" class="btn" type="button" style="flex:1;">Saqlash</button>
+        <button id="clearTokenBtn" class="btn secondary" type="button">O‘chirish</button>
+        <button id="closeTokenBtn" class="btn secondary" type="button">Yopish</button>
+      </div>
+      <div id="tokenStatus" class="status"></div>
     </div>
-  </main>
+  </div>
 
-  <div id="modal" class="modal">
-    <div class="modal-inner" id="modalInner">
-      <img id="modalImg" src="" alt="" />
-      <p id="modalCaption" style="color:var(--muted);margin:10px 0 14px"></p>
-      <button id="closeModalBtn" class="btn-3d ghost" type="button">Yopish</button>
+  <div id="uploadModal" class="modal">
+    <div class="modal-card liquid-glass">
+      <h3>Yangi rasm yuklash</h3>
+      <p style="margin:0 0 12px;font-size:13px;color:var(--muted);">
+        Rasm to‘g‘ridan-to‘g‘ri <code>photos/</code> papkasiga yuklanadi. <code>manifest.json</code> ni GitHub Actions avtomatik yangilaydi.
+      </p>
+      <div class="field">
+        <input id="fileInput" type="file" accept="image/*" multiple />
+      </div>
+      <div class="row">
+        <button id="doUploadBtn" class="btn pink" type="button" style="flex:1;">Yuklash</button>
+        <button id="closeUploadBtn" class="btn secondary" type="button">Yopish</button>
+      </div>
+      <div id="uploadStatus" class="status"></div>
+    </div>
+  </div>
+
+  <div id="lightbox" class="modal">
+    <div class="lightbox-box liquid-glass">
+      <img id="lbImg" src="" alt="" />
+      <div class="lightbox-bar">
+        <button id="lbPrev" class="btn secondary" type="button">← Oldingi</button>
+        <span id="lbTitle" style="font-size:13px;font-weight:600;color:var(--text);"></span>
+        <button id="lbNext" class="btn secondary" type="button">Keyingi →</button>
+        <button id="lbClose" class="btn pink" type="button">✕</button>
+      </div>
     </div>
   </div>
 
   <script>
-    const DEFAULT_PASS = "admin123";
-    const STORAGE_HASH_KEY = "elesien_gallery_pass_hash_v1";
-    const STORAGE_AUTH_KEY = "elesien_gallery_auth_v1";
-    const STORAGE_GH_KEY = "elesien_gallery_gh_v1";
-    const PAGE_SIZE = 12;
+    const PASSWORD_HASH = "240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9";
+    const FALLBACK_PASSWORD = "admin123";
+    const LS_COLS = "pm_grid_cols";
+    const LS_GH = "pm_gh_cfg";
+    const SS_UNLOCK = "pm_unlocked";
 
-    let items = [];
-    let visibleLimit = PAGE_SIZE;
+    let photos = [];
+    let currentIdx = 0;
 
-    async function sha256(text) {
-      if (window.crypto && crypto.subtle) {
-        const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
-        return [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, "0")).join("");
+    const $ = id => document.getElementById(id);
+
+    async function sha256(str) {
+      if (window.crypto && window.crypto.subtle) {
+        const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+        return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
       }
-      return "plain:" + text;
+      return null;
     }
 
-    async function verifyPassword(plain) {
-      const savedHash = localStorage.getItem(STORAGE_HASH_KEY);
-      const inputHash = await sha256(plain);
-      return savedHash ? inputHash === savedHash : plain === DEFAULT_PASS;
+    function applyCols(cols) {
+      const c = Math.min(6, Math.max(3, Number(cols) || 4));
+      document.documentElement.style.setProperty("--cols-mobile", c);
+      localStorage.setItem(LS_COLS, String(c));
+      document.querySelectorAll("#gridPills .pill").forEach(btn => {
+        btn.classList.toggle("active", Number(btn.dataset.cols) === c);
+      });
     }
 
-    function getGhConfig() {
-      try { return JSON.parse(localStorage.getItem(STORAGE_GH_KEY) || "{}"); }
-      catch { return {}; }
+    document.querySelectorAll("#gridPills .pill").forEach(btn => {
+      btn.addEventListener("click", () => applyCols(btn.dataset.cols));
+    });
+    applyCols(localStorage.getItem(LS_COLS) || 4);
+
+    async function loadGallery() {
+      $("globalStatus").className = "status";
+      $("globalStatus").textContent = "Rasmlar yuklanmoqda...";
+      try {
+        const res = await fetch(`manifest.json?t=${Date.now()}`);
+        if (!res.ok) throw new Error(`manifest.json (${res.status})`);
+        photos = await res.json();
+        photos.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+        renderGallery();
+        $("photoCount").textContent = `${photos.length} ta rasm`;
+        $("globalStatus").textContent = "";
+      } catch (err) {
+        $("photoCount").textContent = "0 ta rasm";
+        $("globalStatus").className = "status err";
+        $("globalStatus").textContent = "Xatolik: " + err.message;
+      }
     }
 
-    function fillGhInputs() {
-      const cfg = getGhConfig();
-      document.getElementById("ghOwner").value = cfg.owner || "";
-      document.getElementById("ghRepo").value = cfg.repo || "";
-      document.getElementById("ghBranch").value = cfg.branch || "main";
-      document.getElementById("ghToken").value = cfg.token || "";
+    function renderGallery() {
+      const g = $("gallery");
+      g.innerHTML = "";
+      photos.forEach((p, idx) => {
+        const card = document.createElement("div");
+        card.className = "tile";
+        const img = document.createElement("img");
+        img.src = p.file;
+        img.alt = p.title || "Rasm";
+        img.loading = "lazy";
+        card.appendChild(img);
+        card.addEventListener("click", () => openLightbox(idx));
+        g.appendChild(card);
+      });
     }
+
+    function openLightbox(idx) {
+      if (!photos.length) return;
+      currentIdx = (idx + photos.length) % photos.length;
+      const p = photos[currentIdx];
+      $("lbImg").src = p.file;
+      $("lbTitle").textContent = p.title || p.file;
+      $("lightbox").classList.add("open");
+    }
+
+    $("lbPrev").addEventListener("click", () => openLightbox(currentIdx - 1));
+    $("lbNext").addEventListener("click", () => openLightbox(currentIdx + 1));
+    $("lbClose").addEventListener("click", () => $("lightbox").classList.remove("open"));
+    $("lightbox").addEventListener("click", e => {
+      if (e.target === $("lightbox")) $("lightbox").classList.remove("open");
+    });
+
+    async function tryUnlock() {
+      const val = $("pwdInput").value;
+      $("lockMsg").textContent = "";
+      try {
+        const hash = await sha256(val);
+        const isOk = hash ? hash === PASSWORD_HASH : val === FALLBACK_PASSWORD;
+        if (isOk) {
+          sessionStorage.setItem(SS_UNLOCK, "1");
+          $("lockScreen").classList.add("hidden");
+          $("app").classList.remove("hidden");
+          loadGallery();
+        } else {
+          $("lockMsg").textContent = "Parol noto‘g‘ri";
+        }
+      } catch {
+        if (val === FALLBACK_PASSWORD) {
+          sessionStorage.setItem(SS_UNLOCK, "1");
+          $("lockScreen").classList.add("hidden");
+          $("app").classList.remove("hidden");
+          loadGallery();
+        } else {
+          $("lockMsg").textContent = "Parol noto‘g‘ri";
+        }
+      }
+    }
+
+    $("unlockBtn").addEventListener("click", tryUnlock);
+    $("pwdInput").addEventListener("keydown", e => { if (e.key === "Enter") tryUnlock(); });
+
+    if (sessionStorage.getItem(SS_UNLOCK) === "1") {
+      $("lockScreen").classList.add("hidden");
+      $("app").classList.remove("hidden");
+      loadGallery();
+    }
+
+    $("refreshBtn").addEventListener("click", loadGallery);
+
+    function getCfg() {
+      try { return JSON.parse(localStorage.getItem(LS_GH)) || {}; } catch { return {}; }
+    }
+    $("openTokenBtn").addEventListener("click", () => {
+      const cfg = getCfg();
+      $("ghOwner").value = cfg.owner || "muhammadaziz20";
+      $("ghRepo").value = cfg.repo || "photo-moto";
+      $("ghBranch").value = cfg.branch || "main";
+      $("ghToken").value = cfg.token || "";
+      $("tokenStatus").textContent = "";
+      $("tokenModal").classList.add("open");
+    });
+    $("closeTokenBtn").addEventListener("click", () => $("tokenModal").classList.remove("open"));
+    $("saveTokenBtn").addEventListener("click", () => {
+      const cfg = {
+        owner: $("ghOwner").value.trim(),
+        repo: $("ghRepo").value.trim(),
+        branch: $("ghBranch").value.trim() || "main",
+        token: $("ghToken").value.trim()
+      };
+      localStorage.setItem(LS_GH, JSON.stringify(cfg));
+      $("tokenStatus").className = "status ok";
+      $("tokenStatus").textContent = "Saqlandi!";
+    });
+    $("clearTokenBtn").addEventListener("click", () => {
+      localStorage.removeItem(LS_GH);
+      $("ghToken").value = "";
+      $("tokenStatus").className = "status";
+      $("tokenStatus").textContent = "Token o‘chirildi";
+    });
+
+    $("openUploadBtn").addEventListener("click", () => {
+      $("uploadStatus").textContent = "";
+      $("fileInput").value = "";
+      $("uploadModal").classList.add("open");
+    });
+    $("closeUploadBtn").addEventListener("click", () => $("uploadModal").classList.remove("open"));
 
     function fileToBase64(file) {
       return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(String(reader.result).split(",")[1]);
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
+        const r = new FileReader();
+        r.onload = () => resolve(r.result.split(",")[1]);
+        r.onerror = reject;
+        r.readAsDataURL(file);
       });
     }
 
-    function toBase64Utf8(str) {
-      const bytes = new TextEncoder().encode(str);
-      let bin = "";
-      bytes.forEach(b => (bin += String.fromCharCode(b)));
-      return btoa(bin);
-    }
-
-    function fromBase64Utf8(b64) {
-      const bin = atob(b64.replace(/\n/g, ""));
-      const bytes = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      return new TextDecoder().decode(bytes);
-    }
-
-    async function ghGetFile(cfg, path) {
-      const url = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${path}?ref=${encodeURIComponent(cfg.branch || "main")}`;
-      const res = await fetch(url, {
-        headers: { Authorization: `Bearer ${cfg.token}`, Accept: "application/vnd.github+json" }
-      });
-      if (res.status === 404) return null;
-      if (!res.ok) throw new Error(`GET ${path}: ${res.status}`);
-      return res.json();
-    }
-
-    async function ghPutFile(cfg, path, base64Content, message, sha) {
-      const url = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${path}`;
-      const body = { message, content: base64Content, branch: cfg.branch || "main" };
-      if (sha) body.sha = sha;
-      const res = await fetch(url, {
-        method: "PUT",
-        headers: {
-          Authorization: `Bearer ${cfg.token}`,
-          Accept: "application/vnd.github+json",
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify(body)
-      });
-      if (!res.ok) {
-        const errText = await res.text();
-        throw new Error(`PUT ${path}: ${res.status} ${errText}`);
-      }
-      return res.json();
-    }
-
-    async function uploadSelectedFiles() {
-      const cfg = getGhConfig();
-      const msg = document.getElementById("uploadMsg");
-      const files = [...document.getElementById("fileInput").files];
-      const album = (document.getElementById("albumInput").value || "Umumiy").trim();
-
-      if (!cfg.owner || !cfg.repo || !cfg.token) {
-        msg.className = "msg err";
-        msg.textContent = "Avval 'GitHub Token' bo‘limida owner, repo va tokenni saqlang.";
+    $("doUploadBtn").addEventListener("click", async () => {
+      const cfg = getCfg();
+      if (!cfg.token) {
+        $("uploadStatus").className = "status err";
+        $("uploadStatus").textContent = "Avval Token sozlamalarini kiriting";
         return;
       }
-      if (!files.length) {
-        msg.className = "msg err";
-        msg.textContent = "Kamida bitta rasm tanlang.";
-        return;
-      }
+      const files = [...$("fileInput").files];
+      if (!files.length) return;
 
-      const btn = document.getElementById("uploadBtn");
-      btn.disabled = true;
-      msg.className = "msg";
-      msg.textContent = "Manifest o‘qilmoqda...";
-
+      $("uploadStatus").className = "status";
       try {
-        const manifestFile = await ghGetFile(cfg, "manifest.json");
-        let manifest = [];
-        let manifestSha = null;
-        if (manifestFile) {
-          manifestSha = manifestFile.sha;
-          manifest = JSON.parse(fromBase64Utf8(manifestFile.content));
-          if (!Array.isArray(manifest)) manifest = [];
-        }
+        for (let i = 0; i < files.length; i++) {
+          const f = files[i];
+          const ext = (f.name.split(".").pop() || "jpg").toLowerCase();
+          const name = `${Date.now()}_${i + 1}.${ext}`;
+          const content = await fileToBase64(f);
+          $("uploadStatus").textContent = `Yuklanmoqda (${i + 1}/${files.length})...`;
 
-        let uploaded = 0;
-        for (const file of files) {
-          msg.textContent = `Yuklanmoqda (${uploaded + 1}/${files.length}): ${file.name}`;
-          const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-          const path = `photos/${Date.now()}_${safeName}`;
-          const b64 = await fileToBase64(file);
-
-          await ghPutFile(cfg, path, b64, `upload: ${safeName}`);
-
-          manifest.push({
-            id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-            title: file.name.replace(/\.[^.]+$/, ""),
-            album,
-            file: path,
-            createdAt: new Date().toISOString(),
-            sizeKb: Math.max(1, Math.round(file.size / 1024))
+          const url = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/photos/${encodeURIComponent(name)}`;
+          const res = await fetch(url, {
+            method: "PUT",
+            headers: {
+              "Authorization": `Bearer ${cfg.token}`,
+              "Accept": "application/vnd.github+json",
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              message: `feat: upload ${name}`,
+              content,
+              branch: cfg.branch || "main"
+            })
           });
-          uploaded++;
+          if (!res.ok) {
+            const t = await res.text();
+            throw new Error(`PUT ${res.status}: ${t}`);
+          }
         }
-
-        const manifestB64 = toBase64Utf8(JSON.stringify(manifest, null, 2));
-        await ghPutFile(cfg, "manifest.json", manifestB64, `update manifest (${uploaded} photos)`, manifestSha);
-
-        msg.className = "msg ok";
-        msg.textContent = `${uploaded} ta rasm yuklandi. Netlify build tugagach yangi rasmlar ko‘rinadi.`;
-        document.getElementById("fileInput").value = "";
-        items = manifest;
-        rebuildAlbums();
-        render();
+        $("uploadStatus").className = "status ok";
+        $("uploadStatus").textContent = "Yuklandi! ~20 soniyada GitHub Actions manifest.json ni yangilaydi.";
       } catch (err) {
-        msg.className = "msg err";
-        msg.textContent = "Xatolik: " + err.message;
-      } finally {
-        btn.disabled = false;
+        $("uploadStatus").className = "status err";
+        $("uploadStatus").textContent = "Xatolik: " + err.message;
       }
-    }
-
-    function rebuildAlbums() {
-      const albumSelect = document.getElementById("albumFilter");
-      const current = albumSelect.value;
-      const albums = [...new Set(items.map(i => i.album || "Umumiy"))].sort((a, b) => a.localeCompare(b));
-      albumSelect.innerHTML = `<option value="ALL">Barcha albomlar</option>` +
-        albums.map(a => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join("");
-      if ([...albumSelect.options].some(o => o.value === current)) albumSelect.value = current;
-    }
-
-    async function loadManifest() {
-      try {
-        const res = await fetch("./manifest.json", { cache: "no-store" });
-        if (!res.ok) throw new Error("No manifest");
-        const data = await res.json();
-        items = Array.isArray(data) ? data : [];
-      } catch {
-        items = [];
-      }
-      rebuildAlbums();
-      render();
-    }
-
-    function getFilteredAndSorted() {
-      const album = document.getElementById("albumFilter").value;
-      const sortMode = document.getElementById("sortSelect").value;
-      const list = album === "ALL" ? [...items] : items.filter(i => (i.album || "Umumiy") === album);
-
-      list.sort((a, b) => {
-        if (sortMode === "date_desc") return new Date(b.createdAt) - new Date(a.createdAt);
-        if (sortMode === "date_asc") return new Date(a.createdAt) - new Date(b.createdAt);
-        if (sortMode === "name_asc") return (a.title || "").localeCompare(b.title || "");
-        if (sortMode === "name_desc") return (b.title || "").localeCompare(a.title || "");
-        if (sortMode === "size_desc") return (b.sizeKb || 0) - (a.sizeKb || 0);
-        if (sortMode === "size_asc") return (a.sizeKb || 0) - (b.sizeKb || 0);
-        if (sortMode === "album_asc") return (a.album || "").localeCompare(b.album || "");
-        return 0;
-      });
-      return list;
-    }
-
-    function render() {
-      const list = getFilteredAndSorted();
-      const slice = list.slice(0, visibleLimit);
-      const grid = document.getElementById("grid");
-
-      grid.innerHTML = slice.map(item => {
-        const title = item.title || item.file;
-        const album = item.album || "Umumiy";
-        const dateStr = item.createdAt ? new Date(item.createdAt).toLocaleDateString("uz-UZ") : "";
-        const sizeStr = item.sizeKb ? `${item.sizeKb} KB` : "";
-        const caption = `${title} — ${album} ${dateStr}`.trim();
-
-        return `
-          <article class="photo-card">
-            <img src="${escapeHtml(item.file)}" alt="${escapeHtml(title)}"
-                 data-src="${escapeHtml(item.file)}" data-caption="${escapeHtml(caption)}"
-                 loading="lazy" decoding="async" />
-            <div class="photo-meta">
-              <strong>${escapeHtml(title)}</strong>
-              <span>${escapeHtml(album)} ${dateStr ? "• " + dateStr : ""} ${sizeStr ? "• " + sizeStr : ""}</span>
-            </div>
-          </article>
-        `;
-      }).join("");
-
-      document.getElementById("stats").textContent = `${slice.length} / ${list.length} ta rasm`;
-      document.getElementById("loadMoreBtn").style.display = visibleLimit < list.length ? "inline-block" : "none";
-    }
-
-    function openModal(src, caption) {
-      document.getElementById("modalImg").src = src;
-      document.getElementById("modalCaption").textContent = caption;
-      document.getElementById("modal").classList.add("open");
-    }
-    function closeModal() { document.getElementById("modal").classList.remove("open"); }
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
-    }
-    function toggleDrawer(id) {
-      ["uploadPanel", "ghPanel", "passPanel"].forEach(pid => {
-        const el = document.getElementById(pid);
-        if (pid === id) el.classList.toggle("open");
-        else el.classList.remove("open");
-      });
-    }
-    function showGate() {
-      document.getElementById("gate").style.display = "grid";
-      document.getElementById("app").style.display = "none";
-    }
-    function showApp() {
-      document.getElementById("gate").style.display = "none";
-      document.getElementById("app").style.display = "block";
-      fillGhInputs();
-      loadManifest();
-    }
-
-    document.getElementById("grid").addEventListener("click", (e) => {
-      const img = e.target.closest("img[data-src]");
-      if (img) openModal(img.dataset.src, img.dataset.caption || "");
     });
-    document.getElementById("modal").addEventListener("click", closeModal);
-    document.getElementById("modalInner").addEventListener("click", (e) => e.stopPropagation());
-    document.getElementById("closeModalBtn").addEventListener("click", closeModal);
-
-    document.getElementById("loginForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const ok = await verifyPassword(document.getElementById("loginPass").value);
-      if (!ok) {
-        document.getElementById("loginMsg").textContent = "Parol noto‘g‘ri.";
-        return;
-      }
-      document.getElementById("loginMsg").textContent = "";
-      sessionStorage.setItem(STORAGE_AUTH_KEY, "1");
-      showApp();
-    });
-
-    document.getElementById("toggleUploadBtn").addEventListener("click", () => toggleDrawer("uploadPanel"));
-    document.getElementById("toggleGhBtn").addEventListener("click", () => { fillGhInputs(); toggleDrawer("ghPanel"); });
-    document.getElementById("togglePassBtn").addEventListener("click", () => toggleDrawer("passPanel"));
-    document.getElementById("uploadBtn").addEventListener("click", uploadSelectedFiles);
-
-    document.getElementById("saveGhBtn").addEventListener("click", () => {
-      const cfg = {
-        owner: document.getElementById("ghOwner").value.trim(),
-        repo: document.getElementById("ghRepo").value.trim(),
-        branch: (document.getElementById("ghBranch").value || "main").trim(),
-        token: document.getElementById("ghToken").value.trim()
-      };
-      localStorage.setItem(STORAGE_GH_KEY, JSON.stringify(cfg));
-      const msg = document.getElementById("ghMsg");
-      msg.className = "msg ok";
-      msg.textContent = "GitHub sozlamalari saqlandi.";
-    });
-
-    document.getElementById("clearGhBtn").addEventListener("click", () => {
-      localStorage.removeItem(STORAGE_GH_KEY);
-      fillGhInputs();
-      const msg = document.getElementById("ghMsg");
-      msg.className = "msg ok";
-      msg.textContent = "Token o‘chirildi.";
-    });
-
-    document.getElementById("passForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const oldPass = document.getElementById("oldPass").value;
-      const newPass = document.getElementById("newPass").value;
-      const confirmPass = document.getElementById("confirmPass").value;
-      const msg = document.getElementById("passMsg");
-      if (!(await verifyPassword(oldPass))) { msg.className = "msg err"; msg.textContent = "Joriy parol noto‘g‘ri."; return; }
-      if (newPass !== confirmPass) { msg.className = "msg err"; msg.textContent = "Yangi parollar mos kelmadi."; return; }
-      localStorage.setItem(STORAGE_HASH_KEY, await sha256(newPass));
-      e.target.reset();
-      msg.className = "msg ok";
-      msg.textContent = "Parol yangilandi.";
-    });
-
-    document.getElementById("resetPassBtn").addEventListener("click", () => {
-      localStorage.removeItem(STORAGE_HASH_KEY);
-      const msg = document.getElementById("passMsg");
-      msg.className = "msg ok";
-      msg.textContent = "Parol admin123 ga qaytarildi.";
-    });
-
-    document.getElementById("lockBtn").addEventListener("click", () => {
-      sessionStorage.removeItem(STORAGE_AUTH_KEY);
-      document.getElementById("loginPass").value = "";
-      showGate();
-    });
-
-    document.getElementById("albumFilter").addEventListener("change", () => { visibleLimit = PAGE_SIZE; render(); });
-    document.getElementById("sortSelect").addEventListener("change", () => { visibleLimit = PAGE_SIZE; render(); });
-    document.getElementById("loadMoreBtn").addEventListener("click", () => { visibleLimit += PAGE_SIZE; render(); });
-
-    if (sessionStorage.getItem(STORAGE_AUTH_KEY) === "1") {
-      showApp();
-    } else {
-      showGate();
-    }
   </script>
 </body>
 </html>
